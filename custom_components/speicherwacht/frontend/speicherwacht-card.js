@@ -85,6 +85,15 @@ const TEXT = {
     },
     efficiency: "Wirkungsgrad",
     year: "Jahr",
+    // Tooltips (title) of the figures, one sentence each.
+    hints: {
+      efficiency_year: "Entladene Energie durch geladene, mit Korrektur über den Ladezustand. Am Akku (DC) ohne, am System (AC) mit den Verlusten des Wechselrichters.",
+      rest_loss: "Mittlere Leistung, die der Speicher in Stunden ohne Laden und Entladen verliert (Selbstentladung, Elektronik).",
+      capacity_estimate: "Geschätzt aus Entladungen von voll bis leer. Unter 80 % des Datenblatts gilt ein Akku meist als verschlissen.",
+      full_cycles_year: "Entladene Energie geteilt durch die Kapazität. Ein Vollzyklus ist einmal ganz leer entladen.",
+      full_cycles_total: "Entladene Energie geteilt durch die Kapazität. Ein Vollzyklus ist einmal ganz leer entladen.",
+      warranty_used: "Anteil der Energiemenge, die der Hersteller als Garantie nennt.",
+    },
     month: "Monat",
     total: "gesamt",
     boundary: { battery: "gemessen am Akku (DC)", system: "gemessen am ganzen Speicher (AC)" },
@@ -155,6 +164,15 @@ const TEXT = {
     },
     efficiency: "Efficiency",
     year: "Year",
+    // Tooltips (title) of the figures, one sentence each.
+    hints: {
+      efficiency_year: "Discharged energy over charged energy, corrected by the state of charge. At the battery (DC) without, at the system (AC) with the inverter's losses.",
+      rest_loss: "Mean power the battery loses in hours without charging or discharging (self-discharge, electronics).",
+      capacity_estimate: "Estimated from discharges from full to empty. Below 80 % of the data sheet a battery is usually considered worn out.",
+      full_cycles_year: "Discharged energy over the capacity. One full cycle is discharging once from full to empty.",
+      full_cycles_total: "Discharged energy over the capacity. One full cycle is discharging once from full to empty.",
+      warranty_used: "Share of the energy throughput the manufacturer names for the warranty.",
+    },
     month: "Month",
     total: "total",
     boundary: { battery: "measured at the battery (DC)", system: "measured at the whole storage (AC)" },
@@ -599,7 +617,7 @@ class SpeicherwachtCard extends HTMLElement {
     const reason = !this._known(year) ? this._reason(t, year.attributes?.reason) : "";
     const boundary = t.boundary[year.attributes?.boundary] || "";
     const extra = [reason, boundary].filter(Boolean).join(" · ");
-    return `<div class="hero"><div class="label">${escapeHtml(`${t.efficiency} · ${this._year() || t.year}`)}</div>`
+    return `<div class="hero" title="${escapeHtml(t.hints.efficiency_year)}"><div class="label">${escapeHtml(`${t.efficiency} · ${this._year() || t.year}`)}</div>`
       + `<div class="line">${link("efficiency_year", "", "big")}`
       + `${link("efficiency_month", t.month, "small")}${link("efficiency_total", t.total, "small")}</div>`
       + `${extra ? `<div class="extra">${escapeHtml(extra)}</div>` : ""}</div>`;
@@ -629,7 +647,10 @@ class SpeicherwachtCard extends HTMLElement {
     const state = this._state(key);
     if (!state) return "";
     if (!extra && !this._known(state) && state.attributes?.reason) extra = this._reason(this._t(), state.attributes.reason);
-    return `<div class="tile" data-entity="${escapeHtml(this._entities[key])}"><div class="label">${escapeHtml(label)}</div>`
+    // The tooltip: only on hover, so the label alone must already be clear.
+    const hint = this._t().hints?.[key];
+    return `<div class="tile" data-entity="${escapeHtml(this._entities[key])}"${hint ? ` title="${escapeHtml(hint)}"` : ""}>`
+      + `<div class="label">${escapeHtml(label)}</div>`
       + `<div class="value">${escapeHtml(value ?? this._format(state))}</div>${inner}`
       + `${extra ? `<div class="extra">${escapeHtml(extra)}</div>` : ""}</div>`;
   }

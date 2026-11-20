@@ -90,3 +90,18 @@ def test_entities_the_card_reads_exist() -> None:
     assert keys >= {"efficiency_year", "capacity_estimate", "rest_loss"}
     known = set(STRINGS["entity"]["sensor"]) | set(STRINGS["entity"]["binary_sensor"])
     assert keys <= known, keys - known
+
+
+def _hints(block: str) -> dict[str, str]:
+    part = block[block.index("    hints: {\n") :]
+    part = part[: part.index("\n    },\n")]
+    return dict(re.findall(r'^      ([a-z_]+): "(.*)",$', part, re.M))
+
+
+def test_every_figure_has_a_tooltip_in_both_languages() -> None:
+    """Each figure explains itself on hover, in German and English alike."""
+    de, en = (_hints(block) for block in _languages())
+    assert de.keys() == en.keys()
+    used = set(re.findall(r'this\._tile\("([a-z_]+)"', CARD)) | {"efficiency_year"}
+    assert used <= de.keys(), used - de.keys()
+    assert all(de.values()) and all(en.values())
