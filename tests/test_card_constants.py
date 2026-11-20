@@ -45,6 +45,14 @@ def test_thresholds_match_the_python_side() -> None:
     assert end_of_life == round(health.CAPACITY_END_OF_LIFE * 100)
 
 
+def test_efficiency_window_matches_the_finding() -> None:
+    """The finding says over how many days it compares (not the year the
+    figures show)."""
+    match = re.search(r"const EFFICIENCY_WINDOW_DAYS = (\d+);", CARD)
+    assert match, "EFFICIENCY_WINDOW_DAYS not found in the card"
+    assert int(match.group(1)) == health.EFFICIENCY_WINDOW_DAYS
+
+
 def test_checks_and_issues_match() -> None:
     assert _list("CHECKS") == list(CHECKS)
     assert _list("ISSUES") == list(ISSUES)

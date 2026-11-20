@@ -4,6 +4,7 @@
 
 ### Geändert
 
+- **Karte klarer beschriftet:** Der Befund „Wirkungsgrad gegen Vorjahr“ sagt, dass er die letzten 30 Tage vergleicht – nicht das Jahr der Kennzahlen darunter. Kennzahlen und Vollzyklen nennen das Kalenderjahr als Zahl („Wirkungsgrad · 2026“, „Vollzyklen 2026“), Vollzyklen ab 10 ohne Nachkommastelle.
 - **Hinweis zum Melden in der Einrichtung.** Der erste Schritt sagt jetzt, wohin man sich wenden kann, wenn der eigene Speicher nicht erkannt wird oder etwas fehlt: Daraus wird eine Vorlage.
 - **README:** Fragen, Ideen und Erfahrungen gern in den neuen GitHub-Discussions; Fehler weiter als Issue.
 

@@ -23,6 +23,8 @@ const CARD_VERSION = new URL(import.meta.url).searchParams.get("v") || "dev";
 const DOMAIN = "speicherwacht";
 const SECTIONS = ["health", "figures", "months"];
 const CHECKS = ["efficiency_drop", "capacity_low", "rest_loss_high"];
+// Days the finding "efficiency against last year" compares (health.py).
+const EFFICIENCY_WINDOW_DAYS = 30;
 // Repair issues of an entry (runtime.ISSUES).
 const ISSUES = ["missing_entity", "source_unavailable", "source_unit", "counter_resets", "counter_soc_mismatch", "own_entity"];
 // Thresholds the texts name (analysis.py, health.py).
@@ -54,8 +56,8 @@ const TEXT = {
     unknown: "noch nicht beurteilbar",
     detail: {
       efficiency_drop: {
-        ok: (a, n) => `${n(a.current_percent, 1)} %, Vorjahr ${n(a.previous_year_percent, 1)} %`,
-        problem: (a, n) => `${n(a.drop_points, 1)} Punkte unter Vorjahr: ${n(a.current_percent, 1)} % statt ${n(a.previous_year_percent, 1)} %`,
+        ok: (a, n) => `letzte ${EFFICIENCY_WINDOW_DAYS} Tage ${n(a.current_percent, 1)} %, Vorjahr ${n(a.previous_year_percent, 1)} %`,
+        problem: (a, n) => `${n(a.drop_points, 1)} Punkte unter Vorjahr: letzte ${EFFICIENCY_WINDOW_DAYS} Tage ${n(a.current_percent, 1)} % statt ${n(a.previous_year_percent, 1)} %`,
       },
       capacity_low: {
         ok: (a, n) => `${n(a.share_percent, 0)} % des Datenblatts`,
@@ -90,7 +92,7 @@ const TEXT = {
     ofDataSheet: (p, kwh) => `${p} % von ${kwh} kWh laut Datenblatt`,
     restLoss: "Ruheverlust",
     restHours: (h) => `aus ${h} Ruhestunden`,
-    cyclesYear: "Vollzyklen Jahr",
+    cyclesYear: (year) => (year ? `Vollzyklen ${year}` : "Vollzyklen Jahr"),
     cyclesTotal: "Vollzyklen gesamt",
     warranty: "Garantie-Durchsatz",
     warrantyOf: (mwh) => `von ${mwh} MWh`,
@@ -124,8 +126,8 @@ const TEXT = {
     unknown: "not yet judged",
     detail: {
       efficiency_drop: {
-        ok: (a, n) => `${n(a.current_percent, 1)} %, last year ${n(a.previous_year_percent, 1)} %`,
-        problem: (a, n) => `${n(a.drop_points, 1)} points below last year: ${n(a.current_percent, 1)} % instead of ${n(a.previous_year_percent, 1)} %`,
+        ok: (a, n) => `last ${EFFICIENCY_WINDOW_DAYS} days ${n(a.current_percent, 1)} %, last year ${n(a.previous_year_percent, 1)} %`,
+        problem: (a, n) => `${n(a.drop_points, 1)} points below last year: last ${EFFICIENCY_WINDOW_DAYS} days ${n(a.current_percent, 1)} % instead of ${n(a.previous_year_percent, 1)} %`,
       },
       capacity_low: {
         ok: (a, n) => `${n(a.share_percent, 0)} % of the data sheet`,
@@ -160,7 +162,7 @@ const TEXT = {
     ofDataSheet: (p, kwh) => `${p} % of ${kwh} kWh on the data sheet`,
     restLoss: "Rest loss",
     restHours: (h) => `from ${h} rest hours`,
-    cyclesYear: "Full cycles year",
+    cyclesYear: (year) => (year ? `Full cycles ${year}` : "Full cycles year"),
     cyclesTotal: "Full cycles total",
     warranty: "Warranted throughput",
     warrantyOf: (mwh) => `of ${mwh} MWh`,
@@ -578,8 +580,8 @@ class SpeicherwachtCard extends HTMLElement {
     return this._hero(t) + this._grid([
       this._capacityTile(t),
       this._restTile(t),
-      this._tile("full_cycles_year", t.cyclesYear),
-      this._tile("full_cycles_total", t.cyclesTotal),
+      this._tile("full_cycles_year", t.cyclesYear(this._year()), "", "", this._cycles("full_cycles_year")),
+      this._tile("full_cycles_total", t.cyclesTotal, "", "", this._cycles("full_cycles_total")),
       this._warrantyTile(t),
     ]);
   }
@@ -597,10 +599,25 @@ class SpeicherwachtCard extends HTMLElement {
     const reason = !this._known(year) ? this._reason(t, year.attributes?.reason) : "";
     const boundary = t.boundary[year.attributes?.boundary] || "";
     const extra = [reason, boundary].filter(Boolean).join(" · ");
-    return `<div class="hero"><div class="label">${escapeHtml(`${t.efficiency} · ${t.year}`)}</div>`
+    return `<div class="hero"><div class="label">${escapeHtml(`${t.efficiency} · ${this._year() || t.year}`)}</div>`
       + `<div class="line">${link("efficiency_year", "", "big")}`
       + `${link("efficiency_month", t.month, "small")}${link("efficiency_total", t.total, "small")}</div>`
       + `${extra ? `<div class="extra">${escapeHtml(extra)}</div>` : ""}</div>`;
+  }
+
+  /** The calendar year of the figures (attribute "since" of the year's
+   * efficiency), "" without it. */
+  _year() {
+    const since = this._state("efficiency_year")?.attributes?.since;
+    return typeof since === "string" ? since.slice(0, 4) : "";
+  }
+
+  /** Full cycles: one decimal below 10, none from 10 on. */
+  _cycles(key) {
+    const state = this._state(key);
+    if (!state || !this._known(state)) return undefined;
+    const value = Number(state.state);
+    return this._num(value, Math.abs(value) < 10 ? 1 : 0);
   }
 
   _grid(tiles) {
@@ -608,12 +625,12 @@ class SpeicherwachtCard extends HTMLElement {
     return shown.length ? `<div class="grid">${shown.join("")}</div>` : "";
   }
 
-  _tile(key, label, extra = "", inner = "") {
+  _tile(key, label, extra = "", inner = "", value = undefined) {
     const state = this._state(key);
     if (!state) return "";
     if (!extra && !this._known(state) && state.attributes?.reason) extra = this._reason(this._t(), state.attributes.reason);
     return `<div class="tile" data-entity="${escapeHtml(this._entities[key])}"><div class="label">${escapeHtml(label)}</div>`
-      + `<div class="value">${escapeHtml(this._format(state))}</div>${inner}`
+      + `<div class="value">${escapeHtml(value ?? this._format(state))}</div>${inner}`
       + `${extra ? `<div class="extra">${escapeHtml(extra)}</div>` : ""}</div>`;
   }
 
