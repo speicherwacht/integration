@@ -50,6 +50,73 @@ def test_efficiency_dropped_by_five_points() -> None:
     assert result.details["drop_points"] == pytest.approx(5, abs=0.7)
 
 
+def winter_day(kw: float):
+    """A short charge at noon, discharge in the evening, empty at night."""
+    day = {
+        **dict.fromkeys(range(11, 14), kw),
+        **dict.fromkeys(range(17, 20), -kw),
+    }
+    return lambda _d: day
+
+
+def winters(this_year_kw: float, **this_year) -> list:
+    """November 2025 and 2026 at 15 W rest loss, this year with other power."""
+    before = simulate(
+        date(2025, 11, 1), 30, soc=10.0, rest_watts=15.0, profile=winter_day(0.6)
+    )
+    now = simulate(
+        date(2026, 10, 31),
+        31,
+        soc=10.0,
+        profile=winter_day(this_year_kw),
+        **{"rest_watts": 15.0, **this_year},
+    )
+    return before + now
+
+
+# 30 November 2026, 23:30: the last 30 full days are 31 October … 29 November.
+WINTER_NOW = at(date(2026, 11, 30), 23) + timedelta(minutes=30)
+
+
+def test_efficiency_less_charge_in_winter_is_no_problem() -> None:
+    """Same battery, a third less charge: the fixed rest loss weighs more and
+    the plain efficiency falls far, without its rest loss it stays."""
+    result = efficiency_drop(winters(0.4), 10.0, BERLIN, WINTER_NOW)
+    details = result.details
+    assert details["previous_year_percent"] - details["current_percent"] > 3
+    assert details["rest_loss_watts"] == pytest.approx(15, abs=2)
+    assert details["previous_year_rest_loss_watts"] == pytest.approx(15, abs=2)
+    assert result.problem is False
+    assert details["drop_points"] == pytest.approx(0, abs=1)
+
+
+def test_efficiency_dropped_in_winter_is_found() -> None:
+    result = efficiency_drop(winters(0.4, efficiency=0.8), 10.0, BERLIN, WINTER_NOW)
+    assert result.problem is True
+    assert result.details["drop_points"] == pytest.approx(10, abs=2)
+
+
+def test_efficiency_with_higher_rest_loss_is_no_problem() -> None:
+    """A higher rest loss is the rest loss check's finding, not this one."""
+    result = efficiency_drop(two_years(rest_watts=40.0), 10.0, BERLIN, NOW)
+    assert result.details["rest_loss_watts"] == pytest.approx(40, abs=3)
+    assert result.problem is False
+    assert result.details["drop_points"] == pytest.approx(0, abs=0.5)
+
+
+def test_efficiency_dropped_with_aged_capacity_is_found() -> None:
+    """An aged battery holds less per percent: its rest loss from the state
+    of charge times the data sheet is too high and is scaled down by the
+    estimated capacity, so the efficiency loss stays visible (unscaled, the
+    drop would shrink to well under 1 point). The estimate is a few percent
+    low, hence the wider tolerance."""
+    hours = two_years(capacity=7.0, efficiency=0.85, rest_watts=40.0)
+    result = efficiency_drop(hours, 10.0, BERLIN, NOW)
+    assert result.details["rest_loss_watts"] == pytest.approx(40 / 0.7, rel=0.1)
+    assert result.problem is True
+    assert result.details["drop_points"] == pytest.approx(5, abs=1.5)
+
+
 def test_efficiency_without_previous_year_is_unknown() -> None:
     hours = simulate(THIS_YEAR, 30, profile=lambda _d: SUNNY_DAY)
     result = efficiency_drop(hours, 10.0, BERLIN, NOW)

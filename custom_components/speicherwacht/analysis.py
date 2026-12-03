@@ -82,6 +82,8 @@ class Efficiency:
     implausible_days: int = 0
     reason: str | None = None
     first_day: date | None = None
+    # Hours of the operating days (23 or 25 on the days the clocks change).
+    operating_hours: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,7 +133,7 @@ def efficiency(
 ) -> Efficiency:
     """Efficiency over the given days (with energy figures)."""
     charged = discharged = stored = rest_loss = 0.0
-    operating = rest = without_soc = incomplete = implausible = 0
+    operating = operating_hours = rest = without_soc = incomplete = implausible = 0
     for day in selected:
         if not (day.covered_start and day.covered_end):
             incomplete += 1
@@ -150,6 +152,7 @@ def efficiency(
             rest_loss += day.charged - day.discharged - day_stored
             continue
         operating += 1
+        operating_hours += day.length_hours
         charged += day.charged
         discharged += day.discharged
         stored += day_stored
@@ -174,6 +177,7 @@ def efficiency(
         implausible_days=implausible,
         reason=reason,
         first_day=first,
+        operating_hours=operating_hours,
     )
 
 

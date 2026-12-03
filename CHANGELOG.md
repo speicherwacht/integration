@@ -4,6 +4,7 @@
 
 ### Geändert
 
+- **„Wirkungsgrad unter Vorjahr“ meldet im Winter nicht mehr fälschlich.** Lädt der Akku im Winter wenig, macht sein gleichbleibender Eigenverbrauch (der Ruheverlust) einen größeren Teil aus, und der Wirkungsgrad fiel unter den des Vorjahres, ohne dass der Akku schlechter geworden war. Jetzt vergleicht die Prüfung beide Zeiträume ohne ihren Ruheverlust; einen gestiegenen Ruheverlust meldet weiter „Ruheverlust hoch“. Karte und Blueprint nennen den Abstand „ohne Ruheverlust“, die Attribute `rest_loss_watts` und `previous_year_rest_loss_watts` zeigen, was herausgerechnet wurde. `current_percent` und `previous_year_percent` bleiben die Werte mit Ruheverlust, `drop_points` ist jetzt der Abstand ohne.
 - **Tooltips in der Karte:** Fährst du mit der Maus über eine Kennzahl, erklärt ein kurzer Satz, was sie zeigt (auf Handy und Tablet nicht, dort reichen die Titel).
 - **Karte klarer beschriftet:** Der Befund „Wirkungsgrad gegen Vorjahr“ sagt, dass er die letzten 30 Tage vergleicht – nicht das Jahr der Kennzahlen darunter. Kennzahlen und Vollzyklen nennen das Kalenderjahr als Zahl („Wirkungsgrad · 2026“, „Vollzyklen 2026“), Vollzyklen ab 10 ohne Nachkommastelle.
 - **Hinweis zum Melden in der Einrichtung.** Der erste Schritt sagt jetzt, wohin man sich wenden kann, wenn der eigene Speicher nicht erkannt wird oder etwas fehlt: Daraus wird eine Vorlage.

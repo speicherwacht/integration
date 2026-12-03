@@ -147,7 +147,7 @@ variables:
     {{- ('%.' ~ d ~ 'f') | format(x | float(0)) | replace('.', ',' if lang == 'de' else '.') -}}
     {%- endmacro -%}
     {%- if a.current_percent is defined -%}
-      {{ ('letzte 30 Tage ' ~ n(a.current_percent, 1) ~ ' % statt ' ~ n(a.previous_year_percent, 1) ~ ' % im Vorjahr (' ~ n(a.drop_points, 1) ~ ' Punkte weniger)') if de else ('last 30 days ' ~ n(a.current_percent, 1) ~ ' % instead of ' ~ n(a.previous_year_percent, 1) ~ ' % last year (' ~ n(a.drop_points, 1) ~ ' points less)') }}
+      {{ ('letzte 30 Tage ' ~ n(a.current_percent, 1) ~ ' % statt ' ~ n(a.previous_year_percent, 1) ~ ' % im Vorjahr (' ~ n(a.drop_points, 1) ~ ' Punkte weniger ohne Ruheverlust)') if de else ('last 30 days ' ~ n(a.current_percent, 1) ~ ' % instead of ' ~ n(a.previous_year_percent, 1) ~ ' % last year (' ~ n(a.drop_points, 1) ~ ' points less without rest loss)') }}
     {%- elif a.estimate_kwh is defined -%}
       {%- if a.drop_points is defined and (a.share_percent | float(0)) >= (a.end_of_life_percent | float(0)) -%}
         {{ ('geschätzt ' ~ n(a.estimate_kwh, 1) ~ ' kWh, ' ~ n(a.drop_points, 0) ~ ' Punkte weniger als vor einem Jahr (' ~ n(a.year_ago_kwh, 1) ~ ' kWh)') if de else ('estimated ' ~ n(a.estimate_kwh, 1) ~ ' kWh, ' ~ n(a.drop_points, 0) ~ ' points less than a year ago (' ~ n(a.year_ago_kwh, 1) ~ ' kWh)') }}

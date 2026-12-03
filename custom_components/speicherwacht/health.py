@@ -13,13 +13,32 @@ from datetime import date, datetime, timedelta, tzinfo
 from itertools import pairwise
 from typing import Any
 
-from .analysis import capacity_estimate, efficiency, rest_loss
-from .days import Day, days
+from .analysis import (
+    Efficiency,
+    capacity_estimate,
+    corrected_ratio,
+    efficiency,
+    rest_loss,
+)
+from .days import Day, days, local_midnight
 from .model import Hour
 
 # Efficiency dropped: the last 30 full days against the same days a year
 # before, from a drop of 3 percentage points (own assumption: corrected
 # monthly values of a real installation stay within about one point).
+# Both sides without their rest loss: battery management and self-discharge
+# take about the same energy every hour, also on operating days. With little
+# charge (winter) that fixed share weighs more and the efficiency falls
+# although the battery is unchanged (a real installation, November: 3.3
+# points below the year before with 37 % less charge, the loss per day
+# almost the same). Each side gets the rest loss of its own 30 days back
+# over the hours of its operating days (own assumption: the loss measured
+# in the quiet hours runs on while the battery works). The rest loss comes
+# from the state of charge times the data sheet capacity; an aged battery
+# holds less per percent, so it is scaled by the estimated capacity at the
+# end of the side's window where there is one (else an efficiency loss of
+# an aged battery would vanish with it). A side without a rest loss of its
+# own takes that of the other; without any, both stay as they are.
 EFFICIENCY_WINDOW_DAYS = 30
 EFFICIENCY_DROP_POINTS = 3.0
 # Each side needs this many operating days and charged capacities.
@@ -74,10 +93,34 @@ def _window_days(
     return [d for d in days(hours, tz) if d.energy_hours and first <= d.day <= last]
 
 
+def _window_rest_watts(
+    hours: Sequence[Hour], capacity: float, tz: tzinfo, first: date, last: date
+) -> tuple[float | None, float]:
+    """Rest loss of the window (W, as the sensor) and the share of the data
+    sheet capacity the battery holds at its end (1.0 without an estimate)."""
+    end = local_midnight(last + timedelta(days=1), tz)
+    watts = rest_loss(hours, capacity, end, since=local_midnight(first, tz)).watts
+    if watts is None:
+        return None, 1.0
+    estimate = capacity_estimate(hours, capacity, end).kwh
+    return watts, 1.0 if estimate is None else estimate / capacity
+
+
+def _without_rest_loss(
+    result: Efficiency, watts: float | None, share: float
+) -> float | None:
+    """Efficiency as if the rest loss had not run on the operating days."""
+    if result.ratio is None or not watts:
+        return result.ratio
+    rest = watts * share * result.operating_hours / 1000
+    return corrected_ratio(result.charged, result.discharged + rest, result.stored)
+
+
 def efficiency_drop(
     hours: Sequence[Hour], capacity: float, tz: tzinfo, now: datetime
 ) -> Check:
-    """Efficiency of the last 30 full days against the same days a year ago."""
+    """Efficiency of the last 30 full days against the same days a year ago,
+    both without their rest loss."""
     yesterday = now.astimezone(tz).date() - timedelta(days=1)
     first = yesterday - timedelta(days=EFFICIENCY_WINDOW_DAYS - 1)
     try:
@@ -94,6 +137,16 @@ def efficiency_drop(
         capacity,
         EFFICIENCY_MIN_CAPACITIES,
     )
+    current_rest, current_share = _window_rest_watts(
+        hours, capacity, tz, first, yesterday
+    )
+    previous_rest, previous_share = _window_rest_watts(
+        hours, capacity, tz, prev_first, prev_last
+    )
+    if current_rest is None:
+        current_rest, current_share = previous_rest, previous_share
+    elif previous_rest is None:
+        previous_rest, previous_share = current_rest, current_share
     details = {
         "current_percent": None if current.ratio is None else current.ratio * 100,
         "previous_year_percent": None
@@ -101,13 +154,17 @@ def efficiency_drop(
         else previous.ratio * 100,
         "current_days": current.operating_days,
         "previous_year_days": previous.operating_days,
+        "rest_loss_watts": current_rest,
+        "previous_year_rest_loss_watts": previous_rest,
         "threshold_points": EFFICIENCY_DROP_POINTS,
     }
     if previous.ratio is None or previous.operating_days < EFFICIENCY_MIN_DAYS:
         return Check(None, NO_PREVIOUS_YEAR, details)
     if current.ratio is None or current.operating_days < EFFICIENCY_MIN_DAYS:
         return Check(None, TOO_FEW_DAYS, details)
-    drop = (previous.ratio - current.ratio) * 100
+    current_net = _without_rest_loss(current, current_rest, current_share)
+    previous_net = _without_rest_loss(previous, previous_rest, previous_share)
+    drop = (previous_net - current_net) * 100
     details["drop_points"] = drop
     return Check(drop >= EFFICIENCY_DROP_POINTS, None, details)
 

@@ -237,7 +237,7 @@ Three problem sensors (on = conspicuous, unknown = not enough data yet, reason i
 
 | Entity | On when … |
 | --- | --- |
-| Efficiency below last year | the efficiency of the last 30 days is at least 3 percentage points below the same 30 days a year before (compared with last year because efficiency follows the season) |
+| Efficiency below last year | the efficiency of the last 30 days is at least 3 percentage points below the same 30 days a year before (compared with last year because efficiency follows the season). The rest loss is taken out on both sides: in winter the battery charges little, and the same own consumption pushes the efficiency down although the battery is no worse |
 | Capacity low | the estimated capacity is below 80 % of the data sheet (end of life in the field) or 10 points below the estimate a year ago (2–3 points a year are normal) |
 | Rest loss high | the rest loss is above 64 W (highest standby in the HTW Berlin lab test) or at least 50 % and 10 W above the same days a year before |
 
@@ -247,7 +247,7 @@ The comparisons with last year need a year of long-term statistics; until then t
 
 ## Notifications
 
-A blueprint reports when a check of the health check turns conspicuous: in the Home Assistant bell and, optionally, also on the phone, to Telegram or another service, with the finding in words, such as "Home battery Efficiency below last year: last 30 days 88.4 % instead of 92.0 % last year (3.6 points less)", "Home battery Capacity low: estimated 7.6 kWh, 76 % of the data sheet (limit 80 %)" or "Home battery Rest loss high: 31 W instead of 12 W in the same 30 days last year". With more than one battery, the title names it ("Speicherwacht · Home battery: conspicuous"), otherwise just "Speicherwacht: conspicuous". The message comes in German or English.
+A blueprint reports when a check of the health check turns conspicuous: in the Home Assistant bell and, optionally, also on the phone, to Telegram or another service, with the finding in words, such as "Home battery Efficiency below last year: last 30 days 88.4 % instead of 92.0 % last year (3.6 points less without rest loss)", "Home battery Capacity low: estimated 7.6 kWh, 76 % of the data sheet (limit 80 %)" or "Home battery Rest loss high: 31 W instead of 12 W in the same 30 days last year". With more than one battery, the title names it ("Speicherwacht · Home battery: conspicuous"), otherwise just "Speicherwacht: conspicuous". The message comes in German or English.
 
 [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fspeicherwacht%2Fintegration%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fspeicherwacht%2Fbefund_melden.yaml)
 

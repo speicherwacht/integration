@@ -185,8 +185,8 @@ REST_RISE = {**REST_HIGH, "watts": 31.0, "previous_year_watts": 12.0}
     [
         (
             EFFICIENCY,
-            "letzte 30 Tage 88,4 % statt 92,0 % im Vorjahr (3,6 Punkte weniger)",
-            "last 30 days 88.4 % instead of 92.0 % last year (3.6 points less)",
+            "letzte 30 Tage 88,4 % statt 92,0 % im Vorjahr (3,6 Punkte weniger ohne Ruheverlust)",
+            "last 30 days 88.4 % instead of 92.0 % last year (3.6 points less without rest loss)",
         ),
         (
             CAPACITY_LOW,
@@ -348,14 +348,14 @@ def test_device_name_in_the_title_in_both_languages() -> None:
     assert de["title"] == "Speicherwacht · Heimspeicher: auffällig"
     assert de["message"] == (
         "Heimspeicher Wirkungsgrad unter Vorjahr: letzte 30 Tage 88,4 % statt "
-        "92,0 % im Vorjahr (3,6 Punkte weniger)"
+        "92,0 % im Vorjahr (3,6 Punkte weniger ohne Ruheverlust)"
     )
     assert de["fine_title"] == "Speicherwacht · Heimspeicher: wieder in Ordnung"
     en = _variables(entity=SENSOR, to="on", before="off", off_for=day, language="en")
     assert en["title"] == "Speicherwacht · Heimspeicher: conspicuous"
     assert en["message"] == (
         "Heimspeicher Wirkungsgrad unter Vorjahr: last 30 days 88.4 % instead of "
-        "92.0 % last year (3.6 points less)"
+        "92.0 % last year (3.6 points less without rest loss)"
     )
     assert en["fine_title"] == "Speicherwacht · Heimspeicher: fine again"
 

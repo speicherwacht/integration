@@ -98,7 +98,7 @@ async def test_bell_and_phone_in_german(hass: HomeAssistant) -> None:
     assert created[0].data["title"] == "Speicherwacht: auffällig"
     message = (
         "Heimspeicher Wirkungsgrad unter Vorjahr: letzte 30 Tage 88,4 % statt "
-        "92,0 % im Vorjahr (3,6 Punkte weniger)"
+        "92,0 % im Vorjahr (3,6 Punkte weniger ohne Ruheverlust)"
     )
     assert created[0].data["message"] == message
     assert [(c.data["title"], c.data["message"]) for c in phone] == [
@@ -141,7 +141,7 @@ async def test_bell_only_in_english(hass: HomeAssistant) -> None:
     assert created[0].data["title"] == "Speicherwacht: conspicuous"
     assert created[0].data["message"] == (
         "Heimspeicher Wirkungsgrad unter Vorjahr: last 30 days 88.4 % instead of "
-        "92.0 % last year (3.6 points less)"
+        "92.0 % last year (3.6 points less without rest loss)"
     )
     await change(hass, EFFICIENCY, "off", DROP)
     assert created[-1].data["title"] == "Speicherwacht: fine again"
@@ -225,7 +225,7 @@ async def test_phone_device_and_more_actions(hass: HomeAssistant) -> None:
     title = "Speicherwacht · Heimspeicher: conspicuous"
     message = (
         "Heimspeicher Wirkungsgrad unter Vorjahr: last 30 days 88.4 % instead of "
-        "92.0 % last year (3.6 points less)"
+        "92.0 % last year (3.6 points less without rest loss)"
     )
     assert [(c.data["title"], c.data["message"]) for c in app] == [(title, message)]
     assert [c.data["text"] for c in extra] == [f"{title}: {message}"]

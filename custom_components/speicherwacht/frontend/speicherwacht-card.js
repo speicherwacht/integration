@@ -56,8 +56,10 @@ const TEXT = {
     unknown: "noch nicht beurteilbar",
     detail: {
       efficiency_drop: {
-        ok: (a, n) => `letzte ${EFFICIENCY_WINDOW_DAYS} Tage ${n(a.current_percent, 1)} %, Vorjahr ${n(a.previous_year_percent, 1)} %`,
-        problem: (a, n) => `${n(a.drop_points, 1)} Punkte unter Vorjahr: letzte ${EFFICIENCY_WINDOW_DAYS} Tage ${n(a.current_percent, 1)} % statt ${n(a.previous_year_percent, 1)} %`,
+        ok: (a, n) => `letzte ${EFFICIENCY_WINDOW_DAYS} Tage ${n(a.current_percent, 1)} %, Vorjahr ${n(a.previous_year_percent, 1)} %`
+          + (typeof a.drop_points === "number"
+            ? `, ohne Ruheverlust ${n(Math.abs(a.drop_points), 1)} Punkte ${a.drop_points >= 0 ? "darunter" : "darüber"}` : ""),
+        problem: (a, n) => `${n(a.drop_points, 1)} Punkte unter Vorjahr ohne Ruheverlust: letzte ${EFFICIENCY_WINDOW_DAYS} Tage ${n(a.current_percent, 1)} % statt ${n(a.previous_year_percent, 1)} %`,
       },
       capacity_low: {
         ok: (a, n) => `${n(a.share_percent, 0)} % des Datenblatts`,
@@ -135,8 +137,10 @@ const TEXT = {
     unknown: "not yet judged",
     detail: {
       efficiency_drop: {
-        ok: (a, n) => `last ${EFFICIENCY_WINDOW_DAYS} days ${n(a.current_percent, 1)} %, last year ${n(a.previous_year_percent, 1)} %`,
-        problem: (a, n) => `${n(a.drop_points, 1)} points below last year: last ${EFFICIENCY_WINDOW_DAYS} days ${n(a.current_percent, 1)} % instead of ${n(a.previous_year_percent, 1)} %`,
+        ok: (a, n) => `last ${EFFICIENCY_WINDOW_DAYS} days ${n(a.current_percent, 1)} %, last year ${n(a.previous_year_percent, 1)} %`
+          + (typeof a.drop_points === "number"
+            ? `, without rest loss ${n(Math.abs(a.drop_points), 1)} points ${a.drop_points >= 0 ? "below" : "above"}` : ""),
+        problem: (a, n) => `${n(a.drop_points, 1)} points below last year without rest loss: last ${EFFICIENCY_WINDOW_DAYS} days ${n(a.current_percent, 1)} % instead of ${n(a.previous_year_percent, 1)} %`,
       },
       capacity_low: {
         ok: (a, n) => `${n(a.share_percent, 0)} % of the data sheet`,
