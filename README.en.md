@@ -150,7 +150,7 @@ Speicherwacht brings its own card, no extra cards from the Marketplace needed: *
 - **Figures:** the calendar year's efficiency large, month and total beside it, below where the counters measure; estimated capacity with a bar against the data sheet (mark at 80 %), rest loss, full cycles and warranted throughput (if set). An unknown value comes with its reason.
 - **Months:** energy charged and discharged in the last twelve months, the efficiency per month above, computed like the [action "Report"](#action-report). Months of the current year are strong, those before paler. Speicherwacht computes the figures from the hourly values it reads anyway: the card queries no statistics, and the counters' unit does not matter.
 
-A click on a value opens the sensor. The card finds its entities itself (independent of language and entity IDs); you only pick a battery if there are several. The heading is the battery's name.
+A click on a value opens the sensor; hovering over it with the mouse, a short sentence explains what it shows. The card finds its entities itself (independent of language and entity IDs); you only pick a battery if there are several. The heading is the battery's name.
 
 ```yaml
 type: custom:speicherwacht-card

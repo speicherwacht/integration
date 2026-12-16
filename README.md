@@ -150,7 +150,7 @@ Speicherwacht bringt eine eigene Karte mit, ganz ohne Zusatzkarten aus dem Marke
 - **Kennzahlen:** Wirkungsgrad im Kalenderjahr groß, Monat und gesamt daneben, darunter, was die Zähler messen; geschätzte Kapazität mit Balken gegen das Datenblatt (Strich bei 80 %), Ruheverlust, Vollzyklen und Garantie-Durchsatz (wenn eingetragen). Ist ein Wert unbekannt, steht der Grund dabei.
 - **Monate:** geladene und entladene Energie der letzten zwölf Monate, darüber der Wirkungsgrad je Monat, gerechnet wie die [Aktion „Bericht“](#aktion-bericht). Die Monate des laufenden Jahres sind kräftig, die davor blasser. Die Zahlen rechnet Speicherwacht aus den Stundenwerten, die es ohnehin liest: Die Karte fragt keine Statistik ab, und die Einheit der Zähler spielt keine Rolle.
 
-Ein Klick auf einen Wert öffnet den Sensor. Die Karte findet ihre Entitäten selbst (unabhängig von Sprache und Entity-IDs); einen Speicher wählst du nur, wenn es mehrere gibt. Überschrift ist der Name des Speichers.
+Ein Klick auf einen Wert öffnet den Sensor; fährst du mit der Maus darüber, erklärt ein kurzer Satz, was er zeigt. Die Karte findet ihre Entitäten selbst (unabhängig von Sprache und Entity-IDs); einen Speicher wählst du nur, wenn es mehrere gibt. Überschrift ist der Name des Speichers.
 
 ```yaml
 type: custom:speicherwacht-card
