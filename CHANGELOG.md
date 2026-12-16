@@ -2,6 +2,12 @@
 
 ## Unveröffentlicht
 
+## 0.4.0 – 2026-12-16
+
+### Bitte prüfen
+
+- **Attribut `drop_points` von „Wirkungsgrad unter Vorjahr“ zählt jetzt ohne Ruheverlust.** Es ist der Abstand, nach dem die Prüfung urteilt, und nicht mehr die Differenz von `previous_year_percent` und `current_percent` (die bleiben die Werte mit Ruheverlust). Nur wer das Attribut in eigenen Automationen oder Vorlagen nutzt, sollte sie prüfen; die Karte ist angepasst. Den Blueprint „Befund melden“ einmal neu holen (*Einstellungen → Automationen & Szenen → Blueprints*, beim Blueprint *⋮ → Blueprint erneut importieren*), dann sagt auch seine Nachricht „ohne Ruheverlust“.
+
 ### Geändert
 
 - **„Wirkungsgrad unter Vorjahr“ meldet im Winter nicht mehr fälschlich.** Lädt der Akku im Winter wenig, macht sein gleichbleibender Eigenverbrauch (der Ruheverlust) einen größeren Teil aus, und der Wirkungsgrad fiel unter den des Vorjahres, ohne dass der Akku schlechter geworden war. Jetzt vergleicht die Prüfung beide Zeiträume ohne ihren Ruheverlust; einen gestiegenen Ruheverlust meldet weiter „Ruheverlust hoch“. Karte und Blueprint nennen den Abstand „ohne Ruheverlust“, die Attribute `rest_loss_watts` und `previous_year_rest_loss_watts` zeigen, was herausgerechnet wurde. `current_percent` und `previous_year_percent` bleiben die Werte mit Ruheverlust, `drop_points` ist jetzt der Abstand ohne.
