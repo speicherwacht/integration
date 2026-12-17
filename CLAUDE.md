@@ -36,10 +36,10 @@ Stand: Projektstart 2026-10-30, noch kein Release. Arbeitsstand in `NOTES.md`.
 3. **Keine personenbezogenen Daten ins Repo:** keine Zählerstände, Verläufe, Wirkungsgrade oder Anlagendaten des Inhabers – auch nicht als Testwerte. Fixtures haben echtes Format und erfundene Werte. Rohdaten nur in `raw/`.
 4. Entwickelt wird gegen eine produktive Home-Assistant-Instanz. Logik erst als reines Python ohne HA-Importe testen (`tests/sim.py` simuliert einen Speicher). Ein Fehler (Quelle `unavailable`, Zähler springt) darf nie die Integration oder HA blockieren und nie still falsch rechnen.
 5. Code, Kommentare, Entity-IDs auf Englisch; UI-Texte nur über `tools/make_strings.py` (erzeugt `strings.json`, `translations/de.json` und `en.json`, `icons.json`), nie direkt in den JSON-Dateien ändern. Doku auf Deutsch.
-6. Tests gegen Fixtures. HA-Tests (`tests/ha/`, `pytest-homeassistant-custom-component`) nur in GitHub Actions.
+6. Tests gegen Fixtures. HA-Tests (`tests/ha/`, `pytest-homeassistant`) nur in GitHub Actions. Der Job `compat` (HA 2026.4) läuft noch mit dem eingestellten Vorgänger `pytest-homeassistant-custom-component`; `tests/ha/conftest.py` macht ihn unter dem neuen Namen importierbar.
 7. **Branches:** Entwickelt wird auf `dev`; `main` erhält nur freigegebene Stände (Ablauf unter „Release“). Ein Ruleset erzwingt grüne CI (`test`, `hassfest`, `compat`) für `main`. Kein Force-Push, Tags `v*` sind unveränderlich.
 8. **Fehler in Quell-Integrationen** dort melden (nach Rückfrage beim Inhaber, Text vorher zeigen), nicht in Speicherwacht wegtricksen; bis zur Behebung ein dokumentierter Umweg mit Verweis auf das Issue.
-9. **Werkzeuge:** `uv run pytest`, `uv run ruff check .`, `uv run ruff format .`, `uv run python tools/make_strings.py .`. `homeassistant` (dev) und `pytest-homeassistant-custom-component` (ha-tests) immer gemeinsam anheben. Rechnerspezifisches und die Testanlage stehen in `CLAUDE.local.md`.
+9. **Werkzeuge:** `uv run pytest`, `uv run ruff check .`, `uv run ruff format .`, `uv run python tools/make_strings.py .`. `homeassistant` (dev) und `pytest-homeassistant` (ha-tests) immer gemeinsam auf dieselbe Version anheben. Rechnerspezifisches und die Testanlage stehen in `CLAUDE.local.md`.
 
 ## Release
 
