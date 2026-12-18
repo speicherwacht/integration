@@ -326,7 +326,7 @@ Pull Requests sind willkommen. Wie, steht in [CONTRIBUTING.md](https://github.co
 
 - [Marstek Capacity Monitor](https://github.com/satscan1/marstek-capacity-monitor): Kapazitätsmessung, Zyklen und SoC-Drift für Marstek-Speicher. Für Marstek tiefer als Speicherwacht.
 - [battery_sim](https://github.com/hif2k1/battery_sim): simuliert, was ein Speicher bringen würde – für die Zeit vor dem Kauf.
-- [Tarifwacht](https://github.com/tarifwacht/integration), Schwester-Integration: Die Aktion [Speicher simulieren](https://github.com/tarifwacht/integration#speicher-simulieren-lohnt-sich-ein-speicher) rechnet an deinen gemessenen Stunden der Vergangenheit, was ein Speicher einer bestimmten Größe je Tarif gespart hätte, ohne Sensoren auf Vorrat.
+- [Tarifwacht](https://github.com/tarifwacht/integration), Schwester-Integration: Die Aktion „Speicher simulieren“ rechnet an deinen gemessenen Stunden der Vergangenheit, was ein Speicher einer bestimmten Größe je Tarif gespart hätte, ohne Sensoren auf Vorrat.
 - Viele Hersteller-Integrationen (Zendure, Anker SOLIX, Marstek) zeigen eigene Wirkungsgrade, meist Entladung / Ladung ohne Korrektur über den Ladezustand.
 
 ## Weitere Wachten

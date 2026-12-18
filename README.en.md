@@ -326,7 +326,7 @@ Pull requests are welcome, see [CONTRIBUTING.md](https://github.com/speicherwach
 
 - [Marstek Capacity Monitor](https://github.com/satscan1/marstek-capacity-monitor): capacity measurement, cycles and SoC drift for Marstek batteries. For Marstek it goes deeper than Speicherwacht.
 - [battery_sim](https://github.com/hif2k1/battery_sim): simulates what a battery would bring – for the time before buying one.
-- [Tarifwacht](https://github.com/tarifwacht/integration), sister integration: the action [Simulate battery](https://github.com/tarifwacht/integration#simulate-a-battery-would-a-battery-pay) works out on your metered hours of the past what a battery of a given size would have saved under each tariff, without sensors kept in stock.
+- [Tarifwacht](https://github.com/tarifwacht/integration), sister integration: the action "Simulate battery" works out on your metered hours of the past what a battery of a given size would have saved under each tariff, without sensors kept in stock.
 - Many vendor integrations (Zendure, Anker SOLIX, Marstek) show their own efficiencies, mostly discharge / charge without a correction by the state of charge.
 
 ## Sister integrations
