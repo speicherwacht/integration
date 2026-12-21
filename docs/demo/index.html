@@ -3,11 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Speicherwacht – Demo</title>
+    <title>Batteriespeicher prüfen in Home Assistant: Wirkungsgrad und Kapazität – Speicherwacht</title>
     <meta
       name="description"
-      content="Speicherwacht zum Ausprobieren: Wirkungsgrad, Vollzyklen, Ruheverlust und geschätzte Kapazität von vier erfundenen Batteriespeichern – gerechnet vom Code der Integration."
+      content="Wie gut arbeitet dein Batteriespeicher wirklich? Kostenlose Integration für Home Assistant: Wirkungsgrad, Vollzyklen, Ruheverlust und Kapazität, für Heimspeicher und Balkonkraftwerk, auch rückwirkend. Demo mit erfundenen Daten."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Speicherwacht" />
+    <meta property="og:title" content="Batteriespeicher prüfen in Home Assistant: Wirkungsgrad und Kapazität – Speicherwacht" />
+    <meta property="og:description" content="Wie gut arbeitet dein Batteriespeicher wirklich? Kostenlose Integration für Home Assistant: Wirkungsgrad, Vollzyklen, Ruheverlust und Kapazität, für Heimspeicher und Balkonkraftwerk, auch rückwirkend. Demo mit erfundenen Daten." />
+    <meta property="og:url" content="https://speicherwacht.github.io/integration/" />
+    <meta property="og:image" content="https://speicherwacht.github.io/integration/brand/social-preview.png" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://speicherwacht.github.io/integration/" />
     <link rel="icon" href="../../custom_components/speicherwacht/brand/icon.png" />
     <style>
       /* Page chrome in the Speicherwacht colours (docs/BRAND.md), the cards
@@ -238,6 +248,7 @@
       const TEXT = {
         de: {
           demo: "Demo",
+          pageTitle: "Batteriespeicher prüfen in Home Assistant: Wirkungsgrad und Kapazität – Speicherwacht",
           tagline: "Wie gut arbeitet dein Batteriespeicher wirklich? So zeigt es Speicherwacht in Home Assistant.",
           battery: "Speicher",
           lang: "Sprache",
@@ -323,6 +334,7 @@
         },
         en: {
           demo: "demo",
+          pageTitle: "Home battery health in Home Assistant: efficiency and capacity – Speicherwacht",
           tagline: "How well does your home battery really work? This is how Speicherwacht shows it in Home Assistant.",
           battery: "Battery",
           lang: "Language",
@@ -698,6 +710,7 @@
       function applyText() {
         const tx = t();
         document.documentElement.lang = state.lang;
+        document.title = tx.pageTitle;
         for (const el of document.querySelectorAll("[data-t]")) el.textContent = tx[el.dataset.t];
         document.getElementById("how").innerHTML = tx.how.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
         document.getElementById("readme").href = tx.readmeUrl;
